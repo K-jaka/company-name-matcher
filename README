@@ -1,0 +1,84 @@
+# Company Name Matcher
+
+A Python tool that fuzzy-matches company names and addresses between two datasets using RapidFuzz. Built to reconcile partner/account records across different internal systems.
+
+## About
+
+The script reads an Excel file containing two sets of company data (partner records and account records), performs fuzzy name matching using token sort ratio, and scores each match with a secondary address similarity check. Results are exported back to Excel with match confidence scores and confirmed match flags.
+
+## How It Works
+
+1. Loads partner and account data from an Excel file
+2. For each account name, finds the closest matching partner name using `fuzz.token_sort_ratio`
+3. Scores the address similarity of each name match as a secondary validation
+4. Flags high-confidence matches based on two thresholds:
+   - `95+ Confirmed Match` — both name and address score above 95
+   - `175+ Combined` — combined name + address score above 175
+5. Exports results to Excel sorted by match percentage
+
+## Setup
+
+Requires Python 3.8+.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/YOUR_USERNAME/company-name-matcher
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Add your Excel file
+# Place your input .xlsx file in the project root and update the file path
+# in the our_data() function inside matcher.py
+
+# 4. Run the script
+python matcher.py
+```
+
+## Input File
+
+The script expects an Excel file with a sheet named `Export` containing at minimum these columns:
+
+| Column | Description |
+|--------|-------------|
+| `Partner Name` | Your internal partner/company names |
+| `Partner Code` | Internal partner identifier |
+| `Partner Address` | Partner street address |
+| `Partner Post Code` | Partner postal code |
+| `Partner City` | Partner city |
+| `Partner Country Code` | Partner country code |
+| `Account Name` | External/incoming company names to match |
+| `External ID` | External account identifier |
+| `Address 1` | External account address |
+| `Address 1: City` | External account city |
+| `Channel` | Sales channel |
+| `Sub Channel` | Sales sub-channel |
+
+> **Note:** The input file path is intentionally left as a placeholder (`__placeholder__`) to protect proprietary data. Replace it with your own Excel file path before running.
+
+## Output
+
+Results are saved to `GitHub.xlsx` with the following columns:
+
+| Column | Description |
+|--------|-------------|
+| `their name` | Incoming account name |
+| `their address` | Incoming account address |
+| `their city` | Incoming account city |
+| `our matched name` | Best matching partner name |
+| `formatted_address` | Matched partner formatted address |
+| `our city` | Matched partner city |
+| `our code` | Matched partner code |
+| `Channel` / `Sub Channel` | Sales channel info |
+| `Match_Percentage` | Name fuzzy match score (0–100) |
+| `Match_Address_Score` | Address fuzzy match score (0–100) |
+| `95+ Confirmed_Match` | 1 if both scores > 95 |
+| `175+ Combined` | 1 if combined score > 175 |
+
+## Project Structure
+
+```
+├── matcher.py          # Main matching script
+├── requirements.txt    # Dependencies
+└── README.md
+```
